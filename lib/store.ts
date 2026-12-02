@@ -17,6 +17,7 @@ import { detectMisconception, diagnoseCorrectAnswerReasoning } from "./misconcep
 import { getQuestions, nextQuestion as selectNextQuestion } from "./questions";
 export { getQuestions };
 import { calculateSM2 } from "./sm2";
+import { getStaticConcepts, getStaticMisconceptions } from "./static-data";
 
 export interface SM2State {
   repetitions: number;
@@ -50,18 +51,14 @@ export interface StoreData {
 const STORE_PATH = path.join(process.cwd(), "data", "store.json");
 const TMP_STORE_PATH = path.join(os.tmpdir(), "javatutor-store.json");
 
-// Helper: load concepts.json
+// Helper: load concepts.json (cached in memory)
 export function getConcepts(): Concept[] {
-  const filePath = path.join(process.cwd(), "data", "concepts.json");
-  const raw = fs.readFileSync(filePath, "utf-8");
-  return JSON.parse(raw);
+  return getStaticConcepts();
 }
 
-// Helper: load misconceptions.json
+// Helper: load misconceptions.json (cached in memory)
 export function getMisconceptions(): Misconception[] {
-  const filePath = path.join(process.cwd(), "data", "misconceptions.json");
-  const raw = fs.readFileSync(filePath, "utf-8");
-  return JSON.parse(raw);
+  return getStaticMisconceptions();
 }
 
 export function getConceptEdges(): [string, string][] {

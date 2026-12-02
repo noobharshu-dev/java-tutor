@@ -1,36 +1,17 @@
-import fs from "fs";
-import path from "path";
-import type { TeacherResponse, Concept, Misconception } from "@/lib/types";
+import type { TeacherResponse } from "./types";
+import {
+  getStaticConcepts,
+  getStaticMisconceptions,
+  getStaticSeedStudents,
+  type SeedStudent,
+} from "./static-data";
 
-export interface SeedStudent {
-  id: string;
-  name: string;
-  misconception_id: string;
-  mastery: Record<string, number>;
-}
-
-function loadSeedStudents(): SeedStudent[] {
-  const filePath = path.join(process.cwd(), "data", "seed-students.json");
-  const raw = fs.readFileSync(filePath, "utf-8");
-  return JSON.parse(raw);
-}
-
-function loadConcepts(): Concept[] {
-  const filePath = path.join(process.cwd(), "data", "concepts.json");
-  const raw = fs.readFileSync(filePath, "utf-8");
-  return JSON.parse(raw);
-}
-
-function loadMisconceptions(): Misconception[] {
-  const filePath = path.join(process.cwd(), "data", "misconceptions.json");
-  const raw = fs.readFileSync(filePath, "utf-8");
-  return JSON.parse(raw);
-}
+export type { SeedStudent };
 
 export function computeTeacherClassData(): TeacherResponse {
-  const seedStudents = loadSeedStudents();
-  const concepts = loadConcepts();
-  const misconceptions = loadMisconceptions();
+  const seedStudents = getStaticSeedStudents();
+  const concepts = getStaticConcepts();
+  const misconceptions = getStaticMisconceptions();
 
   // Heatmap rows
   const students = seedStudents.map((s) => ({

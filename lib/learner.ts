@@ -1,21 +1,15 @@
-import fs from "fs";
-import path from "path";
 import type { Concept } from "./types";
+import { getStaticConcepts } from "./static-data";
 
 export const INITIAL_MASTERY = 0.3;
 export const LEARNING_RATE = 0.3;
 export const PREREQUISITE_PENALTY = 0.05;
 export const MASTERY_THRESHOLD = 0.5;
 
-function loadConcepts(): Concept[] {
-  const filePath = path.join(process.cwd(), "data", "concepts.json");
-  return JSON.parse(fs.readFileSync(filePath, "utf-8"));
-}
-
 /**
  * Creates initial mastery map with 0.3 for each concept.
  */
-export function getInitialMastery(concepts: Concept[] = loadConcepts()): Record<string, number> {
+export function getInitialMastery(concepts: Concept[] = getStaticConcepts()): Record<string, number> {
   const mastery: Record<string, number> = {};
   for (const c of concepts) {
     mastery[c.id] = INITIAL_MASTERY;
@@ -32,7 +26,7 @@ export function updateMastery(
   currentMastery: Record<string, number>,
   conceptId: string,
   correct: boolean,
-  concepts: Concept[] = loadConcepts()
+  concepts: Concept[] = getStaticConcepts()
 ): Record<string, number> {
   const updated = { ...currentMastery };
   const current = updated[conceptId] ?? INITIAL_MASTERY;
@@ -62,7 +56,7 @@ export function updateMastery(
  */
 export function pickNextConcept(
   student: { mastery: Record<string, number> },
-  concepts: Concept[] = loadConcepts()
+  concepts: Concept[] = getStaticConcepts()
 ): Concept {
   // A concept is eligible if for all p in prerequisites, mastery > 0.5
   const eligible = concepts.filter((c) => {

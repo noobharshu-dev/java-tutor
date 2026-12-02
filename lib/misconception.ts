@@ -3,6 +3,7 @@ import path from "path";
 import crypto from "crypto";
 import { GoogleGenAI } from "@google/genai";
 import type { Question, Option, DetectedMisconception, Misconception, Concept } from "./types";
+import { getStaticConcepts, getStaticMisconceptions } from "./static-data";
 
 // In-memory cache for detectMisconception results
 const misconceptionCache = new Map<string, DetectedMisconception | null>();
@@ -20,20 +21,13 @@ export function computeCacheKey(questionId: string, optionId: string, reasoning:
   return crypto.createHash("sha256").update(normalized).digest("hex");
 }
 
-function loadConcepts(): Concept[] {
-  const filePath = path.join(process.cwd(), "data", "concepts.json");
-  return JSON.parse(fs.readFileSync(filePath, "utf-8"));
-}
-
-function loadMisconceptions(): Misconception[] {
-  const filePath = path.join(process.cwd(), "data", "misconceptions.json");
-  return JSON.parse(fs.readFileSync(filePath, "utf-8"));
-}
-
 /**
  * Returns the concept ID plus all neighboring concept IDs (prerequisites and dependents)
  */
-export function getNeighboringConceptIds(conceptId: string, concepts: Concept[] = loadConcepts()): string[] {
+export function getNeighboringConceptIds(
+  conceptId: string,
+  concepts: Concept[] = getStaticConcepts()
+): string[] {
   const target = concepts.find((c) => c.id === conceptId);
   const neighbors = new Set<string>();
   neighbors.add(conceptId);
@@ -58,8 +52,8 @@ export function getNeighboringConceptIds(conceptId: string, concepts: Concept[] 
  */
 export function getMisconceptionsForConceptWithNeighbors(
   conceptId: string,
-  concepts: Concept[] = loadConcepts(),
-  misconceptions: Misconception[] = loadMisconceptions()
+  concepts: Concept[] = getStaticConcepts(),
+  misconceptions: Misconception[] = getStaticMisconceptions()
 ): Misconception[] {
   const neighborIds = new Set(getNeighboringConceptIds(conceptId, concepts));
   return misconceptions.filter((m) => neighborIds.has(m.concept_id));
@@ -100,7 +94,7 @@ export function getGeminiApiKey(): string | undefined {
  */
 export function fallbackMisconception(
   chosenOption: Option,
-  misconceptions: Misconception[] = loadMisconceptions()
+  misconceptions: Misconception[] = getStaticMisconceptions()
 ): DetectedMisconception | null {
   if (!chosenOption.misconception_id) {
     return null;
@@ -134,7 +128,7 @@ export function smartFallbackMisconception(
   chosenOption: Option,
   correctOption: { id: string; text: string },
   reasoning: string,
-  misconceptions: Misconception[] = loadMisconceptions()
+  misconceptions: Misconception[] = getStaticMisconceptions()
 ): DetectedMisconception {
   const userReasoning = reasoning ? reasoning.trim() : "";
 
@@ -225,7 +219,7 @@ export async function detectMisconception(
     if (cached) return cached;
   }
 
-  const misconceptions = loadMisconceptions();
+  const misconceptions = getStaticMisconceptions();
   const candidateMisconceptions = getMisconceptionsForConceptWithNeighbors(question.concept_id);
   const correctOption =
     question.options.find((o) => o.id === question.correct_option) || {
@@ -456,7 +450,7 @@ export async function diagnoseCorrectAnswerReasoning(
     return misconceptionCache.get(cacheKey)!;
   }
 
-  const misconceptions = loadMisconceptions();
+  const misconceptions = getStaticMisconceptions();
   const candidateMisconceptions = getMisconceptionsForConceptWithNeighbors(question.concept_id);
   const correctOption =
     question.options.find((o) => o.id === question.correct_option) || {

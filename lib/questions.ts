@@ -1,9 +1,8 @@
-import fs from "fs";
-import path from "path";
 import { GoogleGenAI } from "@google/genai";
 import type { Question, Concept, Misconception } from "./types";
 import { pickNextConcept } from "./learner";
 import { getGeminiApiKey } from "./misconception";
+import { getStaticQuestions } from "./static-data";
 
 export interface StudentHistoryEntry {
   question_id: string;
@@ -22,34 +21,18 @@ export interface StudentLike {
   history: StudentHistoryEntry[];
 }
 
-let cachedQuestions: Question[] | null = null;
-
-const QUESTIONS_PATH = path.join(process.cwd(), "data", "questions.json");
-
 /**
- * Loads questions from /data/questions.json
+ * Loads questions from /data/questions.json (cached in memory)
  */
 export function loadQuestions(): Question[] {
-  try {
-    if (fs.existsSync(QUESTIONS_PATH)) {
-      const raw = fs.readFileSync(QUESTIONS_PATH, "utf-8");
-      cachedQuestions = JSON.parse(raw);
-      return cachedQuestions || [];
-    }
-  } catch (err) {
-    console.error("Failed to load /data/questions.json:", err);
-  }
-  return cachedQuestions || [];
+  return getStaticQuestions();
 }
 
 /**
  * Returns question bank (cached in memory)
  */
 export function getQuestions(): Question[] {
-  if (!cachedQuestions || cachedQuestions.length === 0) {
-    return loadQuestions();
-  }
-  return cachedQuestions;
+  return getStaticQuestions();
 }
 
 export function getQuestionById(id: string): Question | undefined {

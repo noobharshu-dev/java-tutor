@@ -36,6 +36,23 @@ Commit and push `package.json` + `package-lock.json` immediately, and tell me so
 - If the app breaks after a pull, run `git log -5` to see what came in, and fix it or tell me. Do not revert my teammate's work.
 - After 4:30 on the clock (feature freeze), only fix bugs. Do not add features or refactor.
 
+## Architecture Map
+- **Active Pages (`app/`)**: `/` (`app/page.tsx`), `/dashboard` (`app/dashboard/page.tsx`), `/diagnostic` (`app/diagnostic/page.tsx`), `/practice` (`app/practice/page.tsx`), `/teacher` (`app/teacher/page.tsx`).
+- **Active API Routes (`app/api/`)**: `/api/answer`, `/api/concepts`, `/api/mastery`, `/api/misconceptions`, `/api/question`, `/api/questions`, `/api/reviews` (canonical; `/api/review` re-exports), `/api/session`, `/api/teacher` (canonical; `/api/teacher/class` re-exports).
+- **Active Components (`components/`)**: `auth-modal.tsx`, `concept-node.tsx`, `diagnostic-modal.tsx`, `icons.tsx`, `loading-skeleton.tsx`, `mastery-graph.tsx`, `navbar.tsx`, `question-runner.tsx`, `reviews-due-panel.tsx`, `shiki-code.tsx`.
+- **Core Backend Modules (`lib/`)**: `types.ts` (shared contract), `static-data.ts` (memoized loaders for `data/*.json`), `store.ts` (student state + `data/store.json` / `/tmp` persistence), `learner.ts` (mastery & concept selection), `misconception.ts` (Gemini diagnosis + catalog fallback), `questions.ts` (difficulty & next-question selection), `sm2.ts` (spaced repetition), `teacher.ts` (cohort analytics).
+
+## Design System Contract ("Warm Studio Blueprint")
+- **Palette**: `#F6F3EC` parchment canvas, `#FFFDF9` ivory cards, `#1C1917` espresso ink, `#D94F2B` terracotta accent, `#0F766E` teal mastered, `#C87D16` ochre developing.
+- **Typography**: `Fraunces` (display/headings), `Plus Jakarta Sans` (body/UI), `JetBrains Mono` (code/monospace).
+- **Strict Bans**: No dark page themes, no neon purple/cyan, and no gradient text.
+
+## Mandatory Verification Rule
+Every task MUST pass all three commands with zero errors before completion:
+1. `npm run lint`
+2. `npm test`
+3. `npm run build`
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
