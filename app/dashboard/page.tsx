@@ -242,7 +242,7 @@ export default function DashboardPage() {
               </h4>
               <p className="font-sans text-xs text-[#57534E] leading-relaxed">
                 Concepts are connected by causal dependencies. If downstream operations break,
-                JavaTutor backtracks to remediate foundational gaps automatically.
+                RootCause backtracks to remediate foundational gaps automatically.
               </p>
               <Link
                 href="/diagnostic"

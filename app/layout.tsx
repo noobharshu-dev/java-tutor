@@ -18,9 +18,14 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "JavaTutor — Cognitive Diagnostic Tutor",
+  title: "RootCause — Debug What You Misunderstand",
   description:
-    "Adaptive Java tutoring system detecting subtle misconceptions and tracking concept mastery with real-time feedback.",
+    "Adaptive cognitive diagnostic tutor that pinpoints flawed mental models from your written reasoning and schedules targeted practice.",
+  openGraph: {
+    title: "RootCause — Debug What You Misunderstand",
+    description:
+      "Adaptive cognitive diagnostic tutor that pinpoints flawed mental models from your written reasoning and schedules targeted practice.",
+  },
 };
 
 export default function RootLayout({

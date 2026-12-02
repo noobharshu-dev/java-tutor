@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { recordAnswer, getQuestion, getQuestions, SAMPLE_QUESTIONS } from "@/lib/store";
 import { detectMisconception, diagnoseCorrectAnswerReasoning } from "@/lib/misconception";
-import { AnswerRequest, AnswerResponse, DetectedMisconception } from "@/lib/types";
+import { AnswerRequestSchema } from "@/lib/validation";
+import { answerRateLimiter, getClientIdentifier } from "@/lib/rate-limit";
+import { AnswerResponse, DetectedMisconception } from "@/lib/types";
 
 const CANONICAL_MISCONCEPTION_IDS = new Set([
   "M1",
@@ -15,15 +17,52 @@ const CANONICAL_MISCONCEPTION_IDS = new Set([
 ]);
 
 export async function POST(request: Request) {
+  let rawBody: unknown;
   try {
-    const body: AnswerRequest = await request.json();
-    if (!body || !body.student_id || !body.question_id || !body.option_id) {
-      return NextResponse.json(
-        { error: "Missing required fields: student_id, question_id, option_id, reasoning" },
-        { status: 400 }
-      );
-    }
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid JSON payload" },
+      { status: 400 }
+    );
+  }
 
+  const parsed = AnswerRequestSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: "Invalid request payload",
+        details: parsed.error.flatten().fieldErrors,
+      },
+      { status: 400 }
+    );
+  }
+
+  const body = parsed.data;
+  const clientId = getClientIdentifier(request, body.student_id);
+  const rateLimit = answerRateLimiter.check(clientId);
+  const rateLimitHeaders = {
+    "X-RateLimit-Limit": String(rateLimit.limit),
+    "X-RateLimit-Remaining": String(rateLimit.remaining),
+  };
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        error: "Too many diagnostic requests. Please wait a moment and try again.",
+        retry_after_seconds: rateLimit.resetInSeconds,
+      },
+      {
+        status: 429,
+        headers: {
+          ...rateLimitHeaders,
+          "Retry-After": String(rateLimit.resetInSeconds),
+        },
+      }
+    );
+  }
+
+  try {
     const questionBank = getQuestions();
     const question =
       questionBank.find((q) => q.id === body.question_id) ||
@@ -33,7 +72,7 @@ export async function POST(request: Request) {
     if (!question) {
       return NextResponse.json(
         { error: `Question not found: ${body.question_id}` },
-        { status: 404 }
+        { status: 404, headers: rateLimitHeaders }
       );
     }
 
@@ -50,7 +89,7 @@ export async function POST(request: Request) {
       detectedMisconception = await detectMisconception(
         question,
         chosenOption,
-        body.reasoning || ""
+        body.reasoning
       );
     } else if (body.reasoning) {
       detectedMisconception = await diagnoseCorrectAnswerReasoning(
@@ -72,14 +111,17 @@ export async function POST(request: Request) {
 
     const response: AnswerResponse = await recordAnswer(body, historySafeMisconception);
 
-    return NextResponse.json({
-      ...response,
-      misconception: detectedMisconception,
-    });
+    return NextResponse.json(
+      {
+        ...response,
+        misconception: detectedMisconception,
+      },
+      { headers: rateLimitHeaders }
+    );
   } catch (error) {
     return NextResponse.json(
       { error: "Invalid request payload or server error", details: String(error) },
-      { status: 500 }
+      { status: 500, headers: rateLimitHeaders }
     );
   }
 }

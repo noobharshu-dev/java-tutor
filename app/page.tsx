@@ -63,7 +63,7 @@ export default function LandingPage() {
 
             {/* 2. Subtitle */}
             <p className="font-sans text-lg text-[#57534E] leading-relaxed max-w-md">
-              Explain your answer in one line. JavaTutor reads your reasoning to
+              Explain your answer in one line. RootCause reads your reasoning to
               pinpoint flawed mental models and adapts your next question to fix
               them.
             </p>
@@ -247,9 +247,9 @@ export default function LandingPage() {
       <footer className="border-t border-[#E3DDD1] bg-[#F2EDE3]/40 py-8">
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#78716C] font-mono">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-[#1C1917]">JavaTutor</span>
+            <span className="font-semibold text-[#1C1917]">RootCause</span>
             <span>·</span>
-            <span>Cognitive Diagnostic Tutor for Java SE</span>
+            <span>Cognitive Diagnostic Tutor · Java SE Track</span>
           </div>
 
           <div className="flex items-center gap-4">

@@ -83,7 +83,7 @@ export function AuthModal({
 
     if (typeof window !== "undefined") {
       window.dispatchEvent(
-        new CustomEvent("javatutor-auth-changed", {
+        new CustomEvent("rootcause-auth-changed", {
           detail: { studentId, studentName, role },
         })
       );
@@ -153,7 +153,7 @@ export function AuthModal({
             id="auth-modal-title"
             className="font-display text-xl font-semibold text-[#1C1917]"
           >
-            {currentStudentId ? "Account & Profiles" : "Sign In to JavaTutor"}
+            {currentStudentId ? "Account & Profiles" : "Sign In to RootCause"}
           </h2>
           <button
             type="button"

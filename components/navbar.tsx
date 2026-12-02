@@ -39,10 +39,10 @@ function getInitials(name: string): string {
 function subscribeAuth(callback: () => void) {
   if (typeof window === "undefined") return () => {};
   window.addEventListener("storage", callback);
-  window.addEventListener("javatutor-auth-changed", callback);
+  window.addEventListener("rootcause-auth-changed", callback);
   return () => {
     window.removeEventListener("storage", callback);
-    window.removeEventListener("javatutor-auth-changed", callback);
+    window.removeEventListener("rootcause-auth-changed", callback);
   };
 }
 
@@ -81,7 +81,7 @@ export function useSyncedStudentId(): [string, (id: string) => void] {
     }
     if (typeof window !== "undefined") {
       window.dispatchEvent(
-        new CustomEvent("javatutor-auth-changed", { detail: { studentId: newId } })
+        new CustomEvent("rootcause-auth-changed", { detail: { studentId: newId } })
       );
     }
   };
@@ -123,8 +123,8 @@ export function Navbar({
       }
     };
 
-    window.addEventListener("javatutor-auth-changed", handleAuthEvent);
-    return () => window.removeEventListener("javatutor-auth-changed", handleAuthEvent);
+    window.addEventListener("rootcause-auth-changed", handleAuthEvent);
+    return () => window.removeEventListener("rootcause-auth-changed", handleAuthEvent);
   }, [onSelectStudent]);
 
   const currentId = propStudentId !== undefined ? propStudentId : (manualStudentId ?? syncedStudentId);
@@ -143,7 +143,7 @@ export function Navbar({
     }
     if (typeof window !== "undefined") {
       window.dispatchEvent(
-        new CustomEvent("javatutor-auth-changed", {
+        new CustomEvent("rootcause-auth-changed", {
           detail: { studentId: newStudentId, studentName: newStudentName },
         })
       );
@@ -179,10 +179,10 @@ export function Navbar({
           {/* Left Brand */}
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="bg-[#D94F2B] text-[#FFFDF9] font-mono text-xs font-semibold w-7 h-7 rounded-lg flex items-center justify-center shadow-[0_2px_0_0_#A63518] group-hover:scale-105 transition-transform">
-              J/
+              R/
             </div>
             <span className="font-display text-xl font-semibold text-[#1C1917] tracking-tight">
-              JavaTutor
+              RootCause
             </span>
           </Link>
 

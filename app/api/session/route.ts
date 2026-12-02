@@ -1,10 +1,31 @@
 import { NextResponse } from "next/server";
 import { getStudent } from "@/lib/store";
+import { SessionRequestSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
+  let rawBody: unknown;
   try {
-    const body = await request.json().catch(() => ({}));
-    const studentId = body?.student_id || "student-1";
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid JSON payload" },
+      { status: 400 }
+    );
+  }
+
+  const parsed = SessionRequestSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: "Invalid request payload",
+        details: parsed.error.flatten().fieldErrors,
+      },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const studentId = parsed.data.student_id || "student-1";
     const student = getStudent(studentId);
 
     return NextResponse.json({

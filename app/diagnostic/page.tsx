@@ -23,7 +23,7 @@ export default function DiagnosticPage() {
             Cognitive Diagnostic
           </h1>
           <p className="font-sans text-sm text-[#57534E] mt-1.5 leading-relaxed">
-            Answer each snippet and explain your thinking. JavaTutor adapts to repair
+            Answer each snippet and explain your thinking. RootCause adapts to repair
             gaps in real time.
           </p>
         </div>
